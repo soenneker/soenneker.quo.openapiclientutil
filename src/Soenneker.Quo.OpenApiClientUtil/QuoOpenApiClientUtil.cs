@@ -19,9 +19,10 @@ public sealed class QuoOpenApiClientUtil : IQuoOpenApiClientUtil
 
     public QuoOpenApiClientUtil(IQuoOpenApiHttpClient httpClientUtil, IConfiguration _)
     {
-        _client = new AsyncSingleton<QuoOpenApiClient>(async token =>
+        _client = new AsyncSingleton<QuoOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IQuoOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {
